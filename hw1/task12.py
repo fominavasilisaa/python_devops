@@ -12,3 +12,13 @@ class CryMeta(type):
                 )
 
         return super().__new__(mcls, name, bases, namespace, **kwargs)
+
+class Boss(metaclass=CryMeta):
+    abstract = True
+
+class Dragon(Boss):
+    battle_cry = "Верните мои дедлайны!"
+class Silent(Dragon):
+    pass 
+assert type(Dragon) is CryMeta
+assert type(Dragon()) is Dragon

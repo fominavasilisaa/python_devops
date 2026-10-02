@@ -11,7 +11,7 @@ def unpack_message(packet: bytes) -> str:
     if len(packet) < 2:
         raise ValueError("пакет слишком короткий: нет заголовка")
 
-    length = int.from_bytes(packet[:2], byteorder="big")
+    length = int.from_bytes(packet[:2], byteorder="little")
 
     payload = packet[2:]
     if len(payload) != length:
