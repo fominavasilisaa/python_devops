@@ -1,0 +1,35 @@
+import os
+
+def small_files(root):
+    if not os.path.isdir(root):
+        raise FileNotFoundError(root)
+
+    result = []
+    for current, dirs, files in os.walk(root, followlinks=False):
+        dirs[:] = [
+            d for d in dirs
+            if d != "pool" and not os.path.islink(os.path.join(current, d))
+        ]
+
+        for name in files:
+            full = os.path.join(current, name)
+
+            if os.path.islink(full):
+                continue
+
+            if not os.path.isfile(full):
+                continue
+
+            if not name.lower().endswith(".dive"):
+                continue
+
+            size = os.path.getsize(full)
+            if size <= 13:
+                relative = os.path.relpath(full, root)
+                relative = relative.replace(os.sep, "/")
+                result.append((relative, size))
+
+    result.sort(key=lambda item: (item[1], item[0]))
+    return result
+
+print(small_files("."))

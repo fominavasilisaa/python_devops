@@ -1,0 +1,28 @@
+import os
+import shutil
+
+def copy_new(src, dst):
+    os.makedirs(dst, exist_ok=True)
+
+    copied = []
+    for name in os.listdir(src):
+        source = os.path.join(src, name)
+        target = os.path.join(dst, name)
+
+        if os.path.islink(source):
+            continue
+
+        if not os.path.isfile(source):
+            continue
+
+        if not name.lower().endswith(".dive"):
+            continue
+
+        if os.path.lexists(target):
+            continue
+
+        shutil.copy2(source, target)
+        copied.append(name)
+    return sorted(copied)
+
+print(copy_new("source", "result"))

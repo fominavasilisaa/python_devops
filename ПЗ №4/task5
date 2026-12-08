@@ -1,0 +1,17 @@
+from contextlib import ExitStack
+
+def merge_scrolls(paths, destination):
+    with ExitStack() as stack:
+        sources = []
+        for path in paths:
+            file = stack.enter_context(open(path, encoding="utf-8"))
+            sources.append(file)
+
+        output = stack.enter_context(
+            open(destination, "w", encoding="utf-8")
+        )
+
+        for file in sources:
+            output.write(file.read())
+
+merge_scrolls(["a.txt", "b.txt"], "all.txt")

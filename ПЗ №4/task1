@@ -1,0 +1,17 @@
+def count_coins(path):
+    total = 0
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            line = line.strip()
+            if line:
+                total += int(line)
+    return total
+
+try:
+    result = count_coins("coins.txt")
+except FileNotFoundError:
+    print("файл не найден")
+except ValueError:
+    print("в файле должна быть целая сумма")
+else:
+    print("сумма:", result)

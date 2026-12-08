@@ -1,0 +1,32 @@
+class LabDoor:
+    def __init__(self, name, log):
+        self.name = name
+        self.log = log
+        self.is_open = False
+
+    def __enter__(self):
+        if self.is_open:
+            raise RuntimeError("дверь уже открыта")
+        self.is_open = True
+        self.log.append("open:" + self.name)
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.is_open = False
+        self.log.append("close:" + self.name)
+        return False
+
+
+log = []
+door_a = LabDoor("A", log)
+door_b = LabDoor("B", log)
+
+try:
+    with door_a:
+        with door_b:
+            raise ValueError("ошибка внутри двери B")
+except ValueError:
+    print("поймали ValueError")
+
+print(log)
+print(door_a.is_open, door_b.is_open)

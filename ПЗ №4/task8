@@ -1,0 +1,42 @@
+import subprocess
+import sys
+
+def run_robot(code, timeout):
+    command = [sys.executable, "-c", code]
+
+    with subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8"
+    ) as proc:
+        try:
+            out, err = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.communicate()
+            raise
+
+        if proc.returncode != 0:
+            raise subprocess.CalledProcessError(
+                proc.returncode, command, output=out, stderr=err
+            )
+
+        return out
+
+FAST = "print(42)"
+BROKEN = "raise SystemExit(7)"
+SLEEPY = "import time; time.sleep(30)"
+
+print("FAST:", run_robot(FAST, 3))
+
+try:
+    run_robot(BROKEN, 3)
+except subprocess.CalledProcessError as e:
+    print("BROKEN: ошибка", e.returncode)
+
+try:
+    run_robot(SLEEPY, 2)
+except subprocess.TimeoutExpired:
+    print("SLEEPY: время вышло")

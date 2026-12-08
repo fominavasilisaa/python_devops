@@ -1,0 +1,23 @@
+from pathlib import PureWindowsPath
+
+def portable_name(raw):
+    path = PureWindowsPath(raw)
+    root = PureWindowsPath("C:/work/ocean")
+
+    if path.drive.lower() != root.drive.lower():
+        raise ValueError("другой диск")
+
+    parts = path.parts
+    root_parts = root.parts
+    if len(parts) <= len(root_parts):
+        raise ValueError("Это не путь к файлу внутри корня")
+    for i in range(len(root_parts)):
+        if parts[i].lower() != root_parts[i].lower():
+            raise ValueError("путь вне корня")
+
+    if ".." in parts:
+        raise ValueError("запрещён компонент ..")
+
+    return "/".join(parts[len(root_parts):])
+
+print(portable_name(r"C:\work\ocean\ships\a.txt"))

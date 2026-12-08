@@ -1,0 +1,20 @@
+import os
+from pathlib import Path
+
+def choose_dir(cli, base):
+    if cli is not None and cli.strip():
+        value = cli.strip()
+        source = "cli"
+    elif os.environ.get("OCEAN_DIR", "").strip():
+        value = os.environ["OCEAN_DIR"].strip()
+        source = "env"
+    else:
+        value = "dives"
+        source = "default"
+
+    path = Path(value)
+    if not path.is_absolute():
+        path = base / path
+    return path.resolve(strict=False), source
+
+print(choose_dir("my_folder", "."))

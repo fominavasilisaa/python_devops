@@ -1,0 +1,19 @@
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from contextlib import contextmanager
+
+@contextmanager
+def draft_report(path):
+    path = Path(path)
+
+    with TemporaryDirectory(dir=path.parent) as folder:
+        draft = Path(folder) / path.name
+
+        with open(draft, "w", encoding="utf-8") as file:
+            yield file
+
+        os.replace(draft, path)
+
+with draft_report("report.txt") as file:
+    file.write("все драконы.\n")

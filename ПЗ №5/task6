@@ -1,0 +1,21 @@
+import os
+import shutil
+import tempfile
+from pathlib import Path
+
+def bundle(paths, target):
+    names = [Path(p).name for p in paths]
+    folded = [name.casefold() for name in names]
+
+    if len(folded) != len(set(folded)):
+        raise ValueError("Имена файлов совпадают")
+
+    with tempfile.TemporaryDirectory() as temp:
+        for source, name in zip(paths, names):
+            shutil.copy2(source, os.path.join(temp, name))
+        target = str(target)
+        base = os.path.splitext(target)[0]
+        shutil.make_archive(base, "zip", temp)
+    return sorted(names)
+
+print(bundle(["a.txt", "b.txt"], "all.zip"))

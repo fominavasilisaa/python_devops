@@ -1,0 +1,27 @@
+from contextlib import contextmanager
+
+@contextmanager
+def temporary_settings(settings, **changes):
+    missing = object()
+    old_values = {}
+
+    for key in changes:
+        old_values[key] = settings.get(key, missing)
+
+    settings.update(changes)
+
+    try:
+        yield settings
+    finally:
+        for key, old_value in old_values.items():
+            if old_value is missing:
+                settings.pop(key, None)
+            else:
+                settings[key] = old_value
+
+settings = {"sound": 70, "mode": "normal"}
+
+with temporary_settings(settings, sound=0, invisible=True) as active:
+    active["coins"] = 10
+
+print(settings)
